@@ -1,0 +1,40 @@
+# This is a Databricks asset bundle definition for CloneDataDAB.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: DataOps_DAB
+  uuid: 00a1d553-fec6-4ed3-870e-a2e274cf4b69
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-997535849182450.10.azuredatabricks.net
+
+  staging:
+    mode: production
+    workspace:
+      host: https://adb-2301208149443004.4.azuredatabricks.net
+      root_path: /Workspace/Users/admin@jones5amamjoutlookcom.onmicrosoft.com/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - user_name: admin@jones5amamjoutlookcom.onmicrosoft.com
+        level: CAN_MANAGE
+
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-1060751771816422.2.azuredatabricks.net
+      # We explicitly deploy to /Workspace/Users/admin@jones5amamjoutlookcom.onmicrosoft.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/admin@jones5amamjoutlookcom.onmicrosoft.com/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - user_name: admin@jones5amamjoutlookcom.onmicrosoft.com
+        level: CAN_MANAGE

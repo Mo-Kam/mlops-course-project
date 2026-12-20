@@ -1,0 +1,151 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+  batch: true
+  branches:
+    include:
+    - '*'
+
+  paths:
+    exclude:
+      - README.md
+      - .github
+
+############################################################
+# DEV STAGE - will execute if commits are made to DEV branch
+############################################################
+
+stages:
+- stage: onDev
+  variables:
+    - group: dev_variable_group
+  condition: |
+    eq(variables['Build.SourceBranch'], 'refs/heads/dev')
+  jobs:
+  - job: onDevJob
+    pool:
+      vmImage: 'ubuntu-24.04'
+
+    steps:
+    - script: env | sort
+      displayName: 'Print Environment Variables'
+
+    - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+      displayName: 'Install Databricks CLI'
+
+    - script: |
+        databricks workspace list /Users/ --target $(env)
+      env:
+        DATABRICKS_HOST: $(DEV_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(DEV_DATABRICKS_TOKEN)
+      displayName: 'Run basic list command to validate the Databricks CLI is authenticated'
+
+    - script: |
+        cd */
+        databricks bundle validate --target $(env)
+      env:
+        DATABRICKS_HOST: $(DEV_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(DEV_DATABRICKS_TOKEN)
+      displayName: 'Run basic test to validate the Databricks Asset Bundle'
+
+####################################################################
+# Release STAGE - will execute if commits are made to release branch
+####################################################################
+- stage: onRelease
+  variables:
+    - group: staging_variable_group
+  condition: |
+    eq(variables['Build.SourceBranch'], 'refs/heads/staging')
+  jobs:
+  - job: onReleaseJob
+    pool:
+      vmImage: 'ubuntu-24.04'
+
+    steps:
+    - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+      displayName: 'Install Databricks CLI'
+  
+    - script: env | sort
+      displayName: 'Print Environment Variables'
+
+    - checkout: self
+      displayName: 'Checkout & Build.Reason: $(Build.Reason) & Build.SourceBranchName: $(Build.SourceBranchName)'
+
+    - script: |
+        databricks workspace list /Users/ --target $(env)
+      env:
+        DATABRICKS_HOST: $(STAGING_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(STAGING_DATABRICKS_TOKEN)
+      displayName: 'Run basic list command to validate the Databricks CLI is authenticated'
+
+    - script: |
+        cd */
+        databricks bundle validate --target $(env) 
+      env:
+        DATABRICKS_HOST: $(STAGING_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(STAGING_DATABRICKS_TOKEN)
+      displayName: 'Run basic test to validate the Databricks Asset Bundle'
+
+    - script: |
+        cd */
+        databricks bundle deploy --target $(env)
+      env:
+        DATABRICKS_HOST: $(STAGING_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(STAGING_DATABRICKS_TOKEN) 
+      displayName: Deploy bundle for $(env) enviroment
+
+##############################################################
+# PROD STAGE - will execute if commits are made to main branch
+##############################################################
+
+- stage: toProduction
+  variables:
+    - group: prod_variable_group
+  condition: |
+    eq(variables['Build.SourceBranch'], 'refs/heads/prod')
+  dependsOn: onRelease
+  jobs:
+  - job: onReleaseJob
+    pool:
+      vmImage: 'ubuntu-24.04'
+
+    steps:
+    - script: env | sort
+      displayName: 'Print Environment Variables'
+
+    - checkout: self
+      persistCredentials: true
+      clean: true
+      displayName: 'Checkout & Build.Reason: $(Build.Reason) & Build.SourceBranchName: $(Build.SourceBranchName)'
+
+    - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+      displayName: 'Install Databricks CLI'
+
+    - script: |
+        databricks workspace list /Users/ --target $(env) 
+      env:
+        DATABRICKS_HOST: $(PROD_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(PROD_DATABRICKS_TOKEN)
+      displayName: 'Run basic list command to validate the Databricks CLI is authenticated'
+
+    - script: |
+        cd */
+        databricks bundle validate --target $(env)
+      env:
+        DATABRICKS_HOST: $(PROD_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(PROD_DATABRICKS_TOKEN) 
+      displayName: Validate bundle for $(env) enviroment
+
+    - script: |
+        cd */
+        databricks bundle deploy --target $(env)
+      env:
+        DATABRICKS_HOST: $(PROD_DATABRICKS_HOST)
+        DATABRICKS_TOKEN: $(PROD_DATABRICKS_TOKEN) 
+      displayName: Deploy bundle for $(env) enviroment
+
+
+      
