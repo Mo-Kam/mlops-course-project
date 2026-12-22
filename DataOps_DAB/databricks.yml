@@ -23,9 +23,9 @@ targets:
     mode: production
     workspace:
       host: https://dbc-c13fdfb7-1c16.cloud.databricks.com
-      root_path: /Workspace/Users/admin@jones5amamjoutlookcom.onmicrosoft.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/mkamalidin9@gmail.com/.bundle/${bundle.name}/${bundle.target}
     permissions:
-      - user_name: admin@jones5amamjoutlookcom.onmicrosoft.com
+      - user_name: mkamalidin9@gmail.com
         level: CAN_MANAGE
 
 
