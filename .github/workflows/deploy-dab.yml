@@ -1,6 +1,14 @@
 name: Databricks Asset Bundle CI/CD
 
 on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev
+      - staging
+      - prod
+    paths-ignore:
+      - 'README.md'
   push:
     branches:
       - dev
