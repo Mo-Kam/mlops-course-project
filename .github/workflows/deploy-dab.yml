@@ -9,13 +9,6 @@ on:
       - prod
     paths-ignore:
       - 'README.md'
-  push:
-    branches:
-      - dev
-      - staging
-      - prod
-    paths-ignore:
-      - 'README.md'
 
 jobs:
   validate-dev:
