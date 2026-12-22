@@ -2,7 +2,7 @@
 resources:
   jobs:
     DataOps_DAB_job:
-      name: DataOps_DAB_job
+      name: "[${bundle.target}] DataOps_DAB_job"
 
       trigger:
         # Run this job every day, exactly one day from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
