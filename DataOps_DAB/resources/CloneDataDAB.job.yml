@@ -18,7 +18,7 @@ resources:
       tasks:
         - task_key: CloningMusicDataTask
           notebook_task:
-            notebook_path: ../src/CloningData.ipynb
+            notebook_path: ../src/CloningData.py
             source: WORKSPACE
       queue:
         enabled: true
