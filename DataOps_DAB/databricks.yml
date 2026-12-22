@@ -17,7 +17,7 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://adb-997535849182450.10.azuredatabricks.net
+      host: https://dbc-c13fdfb7-1c16.cloud.databricks.com
 
   staging:
     mode: production
